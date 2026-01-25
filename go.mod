@@ -1,4 +1,4 @@
-module github.com/plate/plate-auth
+module github.com/plate-platform/plate-auth-common
 
 go 1.23.0
 
