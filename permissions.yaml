@@ -1,0 +1,184 @@
+# Plate Platform - Role-Based Access Control (RBAC) Configuration
+# 
+# This file defines the mapping between Authentik groups and Plate permissions.
+# It can be mounted as a ConfigMap in Kubernetes for easy updates.
+#
+# Permission format: {service}:{resource}:{action}
+# Actions: create, read, update, delete, * (all)
+# Wildcards: origin:* (all origin resources), *:read (read-only everywhere)
+
+# Group to Role Mappings
+# Maps Authentik group names to internal Plate roles
+group_mappings:
+  # Plate-wide roles (access to all services)
+  - group: "plate-admins"
+    role: "plate:admin"
+  - group: "plate-editors"
+    role: "plate:editor"
+  - group: "plate-viewers"
+    role: "plate:viewer"
+  
+  # Origin service roles
+  - group: "origin-admins"
+    role: "origin:admin"
+  - group: "origin-editors"
+    role: "origin:editor"
+  - group: "origin-viewers"
+    role: "origin:viewer"
+  
+  # Workloads service roles
+  - group: "workloads-admins"
+    role: "workloads:admin"
+  - group: "workloads-editors"
+    role: "workloads:editor"
+  - group: "workloads-viewers"
+    role: "workloads:viewer"
+  
+  # Flows service roles
+  - group: "flows-admins"
+    role: "flows:admin"
+  - group: "flows-editors"
+    role: "flows:editor"
+  - group: "flows-viewers"
+    role: "flows:viewer"
+  
+  # Assure service roles
+  - group: "assure-admins"
+    role: "assure:admin"
+  - group: "assure-editors"
+    role: "assure:editor"
+  - group: "assure-viewers"
+    role: "assure:viewer"
+
+# Role Definitions
+# Each role has a list of permissions
+roles:
+  # ============================================
+  # Plate-wide Roles (superuser-like access)
+  # ============================================
+  "plate:admin":
+    description: "Full access to all Plate services"
+    permissions:
+      - "*:*:*"  # Everything
+  
+  "plate:editor":
+    description: "Create, read, update access to all services (no delete)"
+    permissions:
+      - "*:*:create"
+      - "*:*:read"
+      - "*:*:update"
+  
+  "plate:viewer":
+    description: "Read-only access to all services"
+    permissions:
+      - "*:*:read"
+
+  # ============================================
+  # Origin Service Roles
+  # ============================================
+  "origin:admin":
+    description: "Full access to Origin service"
+    permissions:
+      - "origin:*:*"
+  
+  "origin:editor":
+    description: "Create, read, update access to Origin (no delete)"
+    permissions:
+      - "origin:platforms:create"
+      - "origin:platforms:read"
+      - "origin:platforms:update"
+      - "origin:templates:create"
+      - "origin:templates:read"
+      - "origin:templates:update"
+      - "origin:deployments:create"
+      - "origin:deployments:read"
+      - "origin:deployments:update"
+  
+  "origin:viewer":
+    description: "Read-only access to Origin"
+    permissions:
+      - "origin:platforms:read"
+      - "origin:templates:read"
+      - "origin:deployments:read"
+
+  # ============================================
+  # Workloads Service Roles
+  # ============================================
+  "workloads:admin":
+    description: "Full access to Workloads service"
+    permissions:
+      - "workloads:*:*"
+  
+  "workloads:editor":
+    description: "Create, read, update access to Workloads"
+    permissions:
+      - "workloads:applications:create"
+      - "workloads:applications:read"
+      - "workloads:applications:update"
+      - "workloads:deployments:create"
+      - "workloads:deployments:read"
+      - "workloads:deployments:update"
+      - "workloads:environments:create"
+      - "workloads:environments:read"
+      - "workloads:environments:update"
+  
+  "workloads:viewer":
+    description: "Read-only access to Workloads"
+    permissions:
+      - "workloads:applications:read"
+      - "workloads:deployments:read"
+      - "workloads:environments:read"
+
+  # ============================================
+  # Flows Service Roles
+  # ============================================
+  "flows:admin":
+    description: "Full access to Flows service"
+    permissions:
+      - "flows:*:*"
+  
+  "flows:editor":
+    description: "Create, read, update access to Flows"
+    permissions:
+      - "flows:pipelines:create"
+      - "flows:pipelines:read"
+      - "flows:pipelines:update"
+      - "flows:workflows:create"
+      - "flows:workflows:read"
+      - "flows:workflows:update"
+      - "flows:runs:create"
+      - "flows:runs:read"
+  
+  "flows:viewer":
+    description: "Read-only access to Flows"
+    permissions:
+      - "flows:pipelines:read"
+      - "flows:workflows:read"
+      - "flows:runs:read"
+
+  # ============================================
+  # Assure Service Roles
+  # ============================================
+  "assure:admin":
+    description: "Full access to Assure service"
+    permissions:
+      - "assure:*:*"
+  
+  "assure:editor":
+    description: "Create, read, update access to Assure"
+    permissions:
+      - "assure:projects:create"
+      - "assure:projects:read"
+      - "assure:projects:update"
+      - "assure:tests:create"
+      - "assure:tests:read"
+      - "assure:tests:update"
+      - "assure:runs:create"
+      - "assure:runs:read"
+  
+  "assure:viewer":
+    description: "Read-only access to Assure"
+    permissions:
+      - "assure:projects:read"
+      - "assure:tests:read"
+      - "assure:runs:read"
