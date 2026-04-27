@@ -110,6 +110,12 @@ func NewMiddleware(cfg Config) (gin.HandlerFunc, error) {
 		}
 		
 		authHeader := c.GetHeader("Authorization")
+		// ?token= query param fallback for EventSource (SSE) clients that cannot set headers.
+		if authHeader == "" {
+			if qt := c.Query("token"); qt != "" {
+				authHeader = "Bearer " + qt
+			}
+		}
 		if authHeader == "" {
 			c.AbortWithStatusJSON(401, gin.H{"error": "Authorization header required"})
 			return
